@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>songsong</title>
+  <style>
+
+    body {
+      background: #333;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* ── GIF ── */
+    .gif-wrapper {
+      width: 200px;
+      height: 200px;
+      flex-shrink: 0;
+    }
+    .gif-wrapper img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+    .gif-placeholder {
+      width: 100%; height: 100%;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.18);
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .gif-placeholder .icon { font-size: 1.8rem; }
+
+    /* ── LYRIC ── */
+    .lyric-area {
+      margin-top: 44px;
+      height: 200px;
+      position: relative;
+      width: 90vw;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lyric-line {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* txt grup */
+    .word-group {
+      display: block;
+      font-size: clamp(2rem, 6.5vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    .word-group.xl   { font-size: clamp(2.8rem, 9vw, 6.2rem); }
+    .word-group.sm   { font-size: clamp(1.3rem, 3.5vw, 2.4rem); }
+    .word-group.ital { font-style: italic; }
+
+    /* scattered */
+    .scattered {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+    }
+    .w             { display: inline-block; font-size: clamp(1.8rem, 5.5vw, 4rem); }
+    .w.big         { font-size: clamp(2.5rem, 8vw, 5.5rem); }
+    .w.wsm         { font-size: clamp(1rem, 2.8vw, 2rem); }
+    .w.gap         { margin-right: clamp(10px, 3vw, 28px); }
+    .w.shift-up    { transform: translateY(-12px); }
+    .w.shift-down  { transform: translateY(12px); }
+    .w.ital        { font-style: italic; }
+
+    /* ── anim ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-14px); }
+    }
+    .lyric-line.entering { animation: fadeIn  0.6s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .lyric-line.leaving  { animation: fadeOut 0.45s ease-in forwards; }
+
+    .start-screen {
+      display: none;
+    }
+
+    .end-screen {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GIF -->
+  <div class="gif-wrapper">
+    <img src="pray.gif" alt=""/>
+  </div>
+
+  <!-- Lyric -->
+  <div class="lyric-area" id="lyricArea"></div>
+
+  <audio id="bgAudio" src="visitors.mp3" preload="auto" autoplay muted></audio>
+
+<script>
+  const lyrics = [
+    {
+      duration: 4000,
+      type: 'plain',
+      lines: [
+        { text: 'say you',   size: 'xl' },
+        { text: "won't",     size: '' },
+        { text: 'forget me', size: 'xl' },
+      ]
+    },
+    {
+      duration: 1000,
+      type: 'scattered',
+      words: [
+        { text: 'but', cls: 'wsm gap' },
+        { text: 'you', cls: 'big' },
+      ]
+    },
+    {
+      duration: 2400,
+      type: 'plain',
+      lines: [
+        { text: 'always', size: '' },
+        { text: 'dooooooo',     size: 'xl ital' },
+      ]
+    },
+    {
+      duration: 1900,
+      type: 'scattered',
+      words: [
+        { text: 'then say',  cls: 'gap' },
+        { text: 'that', cls: 'wsm shift-down gap' },
+        { text: 'you',  cls: 'big' },
+      ]
+    },
+    {
+      duration: 2000,
+      type: 'plain',
+      lines: [
+        { text: 'love me', size: 'xl' },
+      ]
+    },
+    {
+      duration: 1900,
+      type: 'scattered',
+      words: [
+        { text: 'say',  cls: 'wsm gap' },
+        { text: "i'm",  cls: 'gap' },
+        { text: 'all',  cls: 'big gap' },
+        { text: 'that', cls: 'wsm shift-up' },
+      ]
+    },
+    {
+      duration: 2200,
+      type: 'plain',
+      lines: [
+        { text: 'you need', size: 'xl' },
+      ]
+    },
+    {
+      duration: 2400,
+      type: 'plain',
+      lines: [
+        { text: 'in the back', size: 'sm' },
+        { text: 'of my mind',  size: '' },
+      ]
+    },
+    {
+      duration: 1800,
+      type: 'scattered',
+      words: [
+        { text: 'i',    cls: 'big gap' },
+        { text: 'know', cls: 'wsm shift-down' },
+      ]
+    },
+    {
+      duration: 3000,
+      type: 'plain',
+      lines: [
+        { text: "i'm",       size: 'xl ital' },
+        { text: 'temporary', size: '' },
+      ]
+    },
+  ];
+
+  let current = -1;
+  let timer = null;
+
+  const area = document.getElementById('lyricArea');
+
+  function buildSlide(lyric) {
+    const el = document.createElement('div');
+    el.className = 'lyric-line';
+
+    if (lyric.type === 'plain') {
+      lyric.lines.forEach(l => {
+        const span = document.createElement('span');
+        const classes = ['word-group'];
+        (l.size || '').split(' ').forEach(s => { if (s) classes.push(s); });
+        span.className = classes.join(' ');
+        span.textContent = l.text;
+        el.appendChild(span);
+      });
+    } else {
+      const row = document.createElement('div');
+      row.className = 'scattered';
+      lyric.words.forEach(w => {
+        const span = document.createElement('span');
+        span.className = 'w ' + (w.cls || '');
+        span.textContent = w.text;
+        row.appendChild(span);
+      });
+      el.appendChild(row);
+    }
+    return el;
+  }
+
+  function showSlide(index) {
+    if (index >= lyrics.length) {
+      const last = area.querySelector('.lyric-line');
+      if (last) {
+        last.classList.remove('entering');
+        last.classList.add('leaving');
+        last.addEventListener('animationend', () => {
+          last.remove();
+        }, { once: true });
+      }
+      return;
+    }
+
+    const lyric = lyrics[index];
+
+  
+    const old = area.querySelector('.lyric-line');
+    if (old) {
+      old.classList.remove('entering');
+      old.classList.add('leaving');
+      old.addEventListener('animationend', () => old.remove(), { once: true });
+    }
+
+   
+    const slide = buildSlide(lyric);
+    area.appendChild(slide);
+    slide.getBoundingClientRect();
+    slide.classList.add('entering');
+
+    timer = setTimeout(() => {
+      showSlide(index + 1);
+    }, lyric.duration);
+  }
+
+  const audio = document.getElementById('bgAudio');
+
+  audio.play().catch(e => console.warn('initial play failed', e));
+
+  function unlockAudio() {
+    audio.muted = false;
+    audio.play().catch(err => console.warn('play after gesture failed', err));
+  }
+  document.body.addEventListener('click', unlockAudio, { once: true });
+  document.body.addEventListener('touchstart', unlockAudio, { once: true });
+
+  current = 0;
+  showSlide(0);
+</script>
+</body>
+</html>
